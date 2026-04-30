@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+
+  <style>
+    body {
+      margin:0;
+      font-family: 'Segoe UI', sans-serif;
+      display:flex;
+      height:100vh;
+      background:#020617;
+      color:white;
+    }
+
+    /* LEFT PANEL */
+    .left {
+      flex:1;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#38bdf8,#6366f1);
+    }
+
+    .left h1 {
+      font-size:40px;
+    }
+
+    /* RIGHT PANEL */
+    .right {
+      flex:1;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .card {
+      width:320px;
+    }
+
+    input {
+      width:100%;
+      padding:12px;
+      margin:10px 0;
+      border-radius:8px;
+      border:none;
+      outline:none;
+    }
+
+    button {
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:8px;
+      background:#38bdf8;
+      color:black;
+      cursor:pointer;
+    }
+
+    .error {
+      color:#f87171;
+      font-size:14px;
+    }
+
+    .toggle {
+      position:absolute;
+      right:10px;
+      top:45px;
+      cursor:pointer;
+    }
+
+    .input-box {
+      position:relative;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="left">
+  <h1>Welcome Back 👋</h1>
+</div>
+
+<div class="right">
+
+  <div class="card">
+    <h2>Login</h2>
+
+    <!-- <% if (error) { %>
+      <p class="error"><%= error %></p>
+    <% } %> -->
+
+    <% if (typeof error !== 'undefined') { %>
+      <p class="error"><%= error %></p>
+    <% } %>
+
+    <form action="/login" method="POST" onsubmit="showLoading()">
+
+      <input name="email" placeholder="Email" required>
+
+      <div class="input-box">
+        <input id="password" name="password" type="password" placeholder="Password" required>
+        <span class="toggle" onclick="togglePass()">👁</span>
+      </div>
+
+      <button id="btn">Login</button>
+    </form>
+
+    <a href="/auth/google">
+      <button style="margin-top:10px;background:white;color:black;">
+        🔵 Login with Google
+      </button>
+    </a>
+
+    <p>New user? <a href="/signup">Signup</a></p>
+  </div>
+
+</div>
+
+<script>
+function togglePass(){
+  const p = document.getElementById("password");
+  p.type = p.type === "password" ? "text" : "password";
+}
+
+function showLoading(){
+  const btn = document.getElementById("btn");
+  btn.innerText = "Logging in...";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Education Assistant</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: white;
+    }
+
+
+
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 230px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      color: #38bdf8;
+    }
+
+    .typing span {
+      display:inline-block;
+      width:6px;
+      height:6px;
+      margin:2px;
+      background:white;
+      border-radius:50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing span:nth-child(2){ animation-delay:0.2s; }
+    .typing span:nth-child(3){ animation-delay:0.4s; }
+
+    @keyframes bounce {
+      0%,80%,100% { transform:scale(0); }
+      40% { transform:scale(1); }
+    }
+
+    .tab {
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tab:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .box {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 20px;
+      border-radius: 16px;
+      max-width: 850px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transition: 0.3s;
+    }
+
+    .box:hover {
+      transform: translateY(-2px);
+    }
+
+    input {
+      padding: 10px;
+      width: 70%;
+      border-radius: 8px;
+      border: none;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: white;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+
+    #chatBox {
+      height: 60vh;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .profile {
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      transition: 0.3s;
+    }
+
+    .profile:hover {
+      background: rgba(255,255,255,0.15);
+    }
+
+    .profile-menu {
+      position: absolute;
+      top: 40px;
+      right: 0;
+      width: 220px;
+      background: #020617;
+      border-radius: 10px;
+      padding: 15px;
+      display: none;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+
+    .profile-menu p {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    button:hover {
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    
+    .logout-btn {
+      display: block;
+      margin-top: 10px;
+      padding: 8px;
+      text-align: center;
+      border-radius: 8px;
+      background: #ef4444;
+      color: white;
+      text-decoration: none;
+    }
+
+    .user-msg { text-align: right; }
+    .ai-msg { text-align: left; }
+
+    .user-msg div {
+      background: #38bdf8;
+      color: black;
+      display: inline-block;
+      padding: 10px;
+      border-radius: 10px;
+      margin: 5px;
+    }
+
+    .ai-msg div {
+      background: rgba(255,255,255,0.1);
+      display: inline-block;
+      padding: 10px;
+      border-radius: 10px;
+      margin: 5px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .logout-icon {
+      font-size: 22px;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
+
+    .logout-icon:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.1);
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    @media(max-width:768px){
+      .container { flex-direction: column; }
+      .sidebar {
+        display: flex;
+        justify-content: space-around;
+        width: 100%;
+      }
+      input { width: 100%; }
+      #chatBox { height: 50vh; }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2>🚀 AI Assistant</h2>
+    <div class="tab" onclick="show('chat')">💬 Chat</div>
+    <div class="tab" onclick="show('notes')">📚 Notes</div>
+    <div class="tab" onclick="show('quiz')">📝 Quiz</div>
+    <div class="tab" onclick="show('recommend')">🎯 Recommend</div>
+    <div class="tab" onclick="show('dashboard')">📊 Dashboard</div>
+    <div class="tab" onclick="show('leaderboard')">🏆 Leaderboard</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="topbar">
+
+      <div class="profile" onclick="toggleProfile()">
+        👤 <%= user.name %>
+      </div>
+
+      <div id="profileMenu" class="profile-menu">
+        <p><b>Name:</b> <%= user.name %></p>
+        <p><b>Email:</b> <%= user.email %></p>
+
+        <a href="/logout" class="logout-btn">🚪 Logout</a>
+      </div>
+
+    </div>
+
+    <!-- CHAT -->
+    <div id="chat" class="box" style="display:flex; flex-direction:column; height:80vh;">
+
+    <h3 style="margin-bottom:10px;">💬 Ask Anything</h3>
+
+    <!-- Chat Messages -->
+    <div id="chatBox" style="
+      flex:1;
+      overflow-y:auto;
+      padding:15px;
+      border-radius:10px;
+      background: rgba(0,0,0,0.2);
+    "></div>
+
+    <!-- Input Section -->
+    <div style="
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      ">
+
+        <input 
+        id="chatInput" 
+        placeholder="Ask your doubt..." 
+        style="
+            flex:1;
+            padding:12px;
+            border-radius:10px;
+            border:none;
+            outline:none;
+        "
+        />
+
+        <!-- Voice Toggle -->
+        <button onclick="toggleVoice(this)" title="Toggle Voice">
+        🔊
+        </button>
+
+        <!-- Mic -->
+        <button onclick="startVoice()" title="Speak">
+        🎤
+        </button>
+
+        <!-- Send -->
+        <button onclick="sendChat()" title="Send">
+        ➤
+        </button>
+
+    </div>
+
+    </div>
+
+    <!-- NOTES -->
+    <div id="notes" class="box" style="display:none;">
+      <h3>Notes</h3>
+      <input id="notesInput" placeholder="Topic..." />
+      <button onclick="generateNotes()">Generate</button>
+      <div id="notesOutput"></div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz" class="box" style="display:none;">
+      <h3>Quiz</h3>
+      <input id="quizInput" placeholder="Topic..." />
+      <button onclick="generateQuiz()">Generate</button>
+      <div id="quizOutput"></div>
+    </div>
+
+    <!-- RECOMMEND -->
+    <div id="recommend" class="box" style="display:none;">
+      <h3>Career</h3>
+      <input id="recInput" placeholder="Interest..." />
+      <button onclick="getRecommend()">Get</button>
+      <div id="recOutput"></div>
+    </div>
+
+
+    <div id="leaderboard" class="box" style="display:none;">
+      <h3>🏆 Leaderboard</h3>
+
+      <div id="leaderboardList"></div>
+    </div>
+
+    
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="box" style="display:none;">
+      <h3>Analytics</h3>
+      <canvas id="performanceChart"></canvas>
+      <p>Messages: <span id="msgCount">0</span></p>
+      <p>Notes: <span id="notesCount">0</span></p>
+      <p>Quizzes: <span id="quizCount">0</span></p>
+      <div id="analysisBox"></div>
+    </div>
+
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+
+
+function show(section) {
+  document.querySelectorAll(".box").forEach(b => b.style.display = "none");
+  document.getElementById(section).style.display = "block";
+
+  if (section === "leaderboard") {
+    loadLeaderboard();
+  }
+
+  if (section === "dashboard") {
+    loadAnalysis();
+    loadChart();
+  }
+}
+
+document.getElementById("chatInput")
+  .addEventListener("keypress", function(e){
+    if(e.key === "Enter"){
+      sendChat();
+    }
+});
+
+async function loadChart() {
+  const res = await fetch("/performance");
+  const data = await res.json();
+
+  if (!data || data.length === 0) {
+    return;
+  }
+  const labels = data.map(d => d.topic);
+  const scores = data.map(d => (d.score / d.total) * 100);
+
+  new Chart(document.getElementById("performanceChart"), {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Performance %",
+        data: scores,
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+}
+
+async function loadAnalysis() {
+  const res = await fetch("/analysis");
+  const data = await res.json();
+
+  document.getElementById("analysisBox").innerHTML = `
+    <div class="card">
+      <h3>🧠 Analysis</h3>
+      <p>❌ Weakest: ${data.weakest.topic} (${data.weakest.avg.toFixed(1)}%)</p>
+      <p>✅ Strongest: ${data.strongest.topic} (${data.strongest.avg.toFixed(1)}%)</p>
+    </div>
+  `;
+}
+
+async function loadLeaderboard() {
+  const res = await fetch("/leaderboard");
+  const data = await res.json();
+
+  let html = "";
+
+  const currentUser = "<%= user ? user.name : '' %>"; // 🔥 from EJS
+
+  data.forEach(user => {
+
+    const highlight = user.name === currentUser
+      ? "background: rgba(34,197,94,0.2); border:1px solid #22c55e;"
+      : "";
+
+    html += `
+      <div class="card" style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        ${highlight}
+      ">
+        <div>
+          <b>#${user.rank}</b> ${user.name}
+        </div>
+        <div>
+          ${user.score}%
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("leaderboardList").innerHTML = html;
+}
+
+
+function toggleProfile() {
+  const menu = document.getElementById("profileMenu");
+  menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+// 🔹 Navigation
+function show(section) {
+  document.querySelectorAll(".box").forEach(b => b.style.display = "none");
+  document.getElementById(section).style.display = "block";
+
+  if (section === "leaderboard") {
+    loadLeaderboard();
+  }
+}
+
+// 🔹 Analytics
+let msgCount = 0, notesCount = 0, quizCount = 0;
+
+// 🔹 Chat memory
+
+let chatHistory = [];
+async function loadHistory() {
+  const chatBox = document.getElementById("chatBox");
+
+  const res = await fetch("/history");
+  const data = await res.json();
+  if (!data.messages){
+    return;
+  }
+  chatHistory = data.messages || [];
+  chatHistory.forEach(msg => {
+    if (msg.role === "user") {
+      chatBox.innerHTML += `
+        <div class="user-msg"><div>${msg.content}</div></div>
+      `;
+    } else {
+      chatBox.innerHTML += `
+        <div class="ai-msg"><div>${msg.content}</div></div>
+      `;
+    }
+  }); 
+  data.messages.forEach(msg => {
+    if (msg.role === "user") {
+      chatBox.innerHTML += `
+        <div class="user-msg"><div>${msg.content}</div></div>
+      `;
+    } else {
+      chatBox.innerHTML += `
+        <div class="ai-msg"><div>${msg.content}</div></div>
+      `;
+    }
+  });
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// auto load
+window.onload = loadHistory;
+
+
+// 🔊 Voice control
+let voiceEnabled = true;
+
+function toggleVoice(btn){
+  voiceEnabled = !voiceEnabled;
+  btn.innerText = voiceEnabled ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+
+  // stop any ongoing speech
+  window.speechSynthesis.cancel();
+}
+
+// 🔊 Speak function (safe)
+function speak(text){
+  if(!voiceEnabled) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text.slice(0, 500)); // limit length
+  speech.lang = "en-US";
+
+  window.speechSynthesis.speak(speech);
+}
+
+// 💬 Chat
+async function sendChat(){
+  const input = document.getElementById("chatInput");
+  const chatBox = document.getElementById("chatBox");
+
+  const msg = input.value.trim();
+  if(!msg) return;
+
+  chatHistory.push({role:"user", content:msg});
+
+  chatBox.innerHTML += `<div class="user-msg"><div>${msg}</div></div>`;
+  input.value = "";
+
+  chatBox.innerHTML += `
+    <div id="load" class="ai-msg">
+      <div class="typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  `;
+
+  try {
+    const res = await fetch("/ask", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({messages: chatHistory})
+    });
+
+    const data = await res.json();
+    document.getElementById("load").remove();
+
+    if(!data || !data.data){
+      chatBox.innerHTML += `<div class="ai-msg"><div>⚠️ AI error</div></div>`;
+      return;
+    }
+
+    const cleanText = data.data.replace(/<[^>]*>/g,"");
+
+    chatHistory.push({
+      role: "assistant",
+      content: data.data
+    });
+
+    chatBox.innerHTML += `<div class="ai-msg"><div>${data.data}</div></div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+    chatBox.scrollTo({
+      top: chatBox.scrollHeight,
+      behavior: "smooth"
+    });
+
+    // analytics
+    msgCount++;
+    document.getElementById("msgCount").innerText = msgCount;
+
+    // 🔊 speak clean text
+    const clean = data.data.replace(/<[^>]*>/g,"");
+    speak(clean);
+
+  } catch(err){
+    document.getElementById("load").remove();
+    chatBox.innerHTML += `<div class="ai-msg"><div>⚠️ Network error</div></div>`;
+  }
+}
+
+// 🎤 Voice input
+function startVoice(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if(!SpeechRecognition){
+    alert("Voice not supported in this browser");
+    return;
+  }
+
+  const rec = new SpeechRecognition();
+  rec.lang = "en-US";
+
+  rec.onresult = (e)=>{
+    const text = e.results[0][0].transcript;
+    document.getElementById("chatInput").value = text;
+    sendChat();
+  };
+
+  rec.start();
+}
+
+// 📚 Notes
+async function generateNotes(){
+  const topic = document.getElementById("notesInput").value;
+  const out = document.getElementById("notesOutput");
+
+  out.innerHTML = "⏳ Generating...";
+
+  try {
+    const res = await fetch("/notes", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({topic})
+    });
+
+    const data = await res.json();
+    out.innerHTML = `<div class="card">${data.data}</div>`;
+
+    notesCount++;
+    document.getElementById("notesCount").innerText = notesCount;
+
+  } catch {
+    out.innerHTML = "⚠️ Error generating notes";
+  }
+}
+
+// 📝 Quiz
+let currentQuiz = [], userAnswers = [];
+
+async function generateQuiz(){
+  const topic = document.getElementById("quizInput").value;
+  const out = document.getElementById("quizOutput");
+
+  out.innerHTML = "⏳ Generating...";
+
+  try {
+    const res = await fetch("/quiz", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({topic})
+    });
+
+    const data = await res.json();
+
+    currentQuiz = data.quiz;
+    userAnswers = [];
+
+    let html = "";
+
+    data.quiz.forEach((q,i)=>{
+      html += `<div class="card">
+        <p><b>Q${i+1}:</b> ${q.question}</p>
+        ${q.options.map(opt =>
+          `<button onclick="selectAns(${i}, '${opt}', this)">${opt}</button>`
+        ).join("")}
+      </div>`;
+    });
+
+    html += `<button onclick="submitQuiz()">Submit</button>`;
+    out.innerHTML = html;
+
+    quizCount++;
+    document.getElementById("quizCount").innerText = quizCount;
+
+  } catch {
+    out.innerHTML = "⚠️ Quiz error";
+  }
+}
+
+function selectAns(i, ans, btn){
+  userAnswers[i] = ans;
+
+  btn.parentElement.querySelectorAll("button").forEach(b=>{
+    b.style.background = "";
+  });
+
+  btn.style.background = "#22c55e";
+}
+
+async function submitQuiz(){
+  let score = 0;
+
+  currentQuiz.forEach((q,i)=>{
+    if(userAnswers[i] === q.answer) score++;
+  });
+
+  document.getElementById("quizOutput").innerHTML +=
+    `<h3>✅ Score: ${score}/${currentQuiz.length}</h3>`;
+
+  // 🔥 SEND TO BACKEND
+  await fetch("/submitQuiz", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      score: score,
+      total: currentQuiz.length,
+      topic: document.getElementById("quizInput").value
+    })
+  });
+}
+
+// 🎯 Recommend
+async function getRecommend(){
+  const interest = document.getElementById("recInput").value;
+  const out = document.getElementById("recOutput");
+
+  out.innerHTML = "⏳ Generating...";
+
+  try {
+    const res = await fetch("/recommend", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({interest})
+    });
+
+    const data = await res.json();
+    out.innerHTML = `<div class="card">${data.data}</div>`;
+
+  } catch {
+    out.innerHTML = "⚠️ Error generating roadmap";
+  }
+}
+
+
+</script>
+
+</body>
+</html>
